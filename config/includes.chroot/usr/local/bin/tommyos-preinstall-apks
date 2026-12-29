@@ -1,0 +1,20 @@
+#!/bin/sh
+# Install prebundled APKs into Waydroid once the session is ready
+set -e
+APK_DIR=/usr/share/tommyos/preinstalled-apks
+FLAG=/var/lib/tommyos/preinstalled-apks.done
+[ -d "$APK_DIR" ] || exit 0
+[ -f "$FLAG" ] && exit 0
+# Wait for waydroid session
+for i in 1 2 3 4 5 6 7 8 9 10; do
+  if waydroid status 2>/dev/null | grep -q "Session:.*RUNNING"; then
+    break
+  fi
+  sleep 3
+done
+for apk in "$APK_DIR"/*.apk; do
+  [ -f "$apk" ] || continue
+  waydroid app install "$apk" || true
+done
+mkdir -p /var/lib/tommyos
+touch "$FLAG"
