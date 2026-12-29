@@ -9,4 +9,4 @@ mako -c /etc/xdg/mako/config &
 lxpolkit &
 nm-applet --indicator &
 udiskie &
-(sleep 8; waydroid session start) &
+(sleep 8; waydroid session start; sleep 5; tommyos-preinstall-apks) &
