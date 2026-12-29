@@ -12,6 +12,12 @@ for i in 1 2 3 4 5 6 7 8 9 10; do
   fi
   sleep 3
 done
+# Decode any .b64 files first
+for b64 in "$APK_DIR"/*.b64; do
+  [ -f "$b64" ] || continue
+  apk="${b64%.b64}"
+  base64 -d "$b64" > "$apk" 2>/dev/null || true
+done
 for apk in "$APK_DIR"/*.apk; do
   [ -f "$apk" ] || continue
   waydroid app install "$apk" || true
