@@ -3,6 +3,9 @@ default-folder-viewer='icon-view'
 show-up-icon-toolbar=false
 show-location-entry=false
 
+[org.nemo.preferences.menu-config]
+selection-menu-open-in-new-tab=false
+
 [org.gnome.desktop.interface]
 icon-theme='Papirus-Dark'
 gtk-theme='Adwaita'
