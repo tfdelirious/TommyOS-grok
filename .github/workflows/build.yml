@@ -1,0 +1,18 @@
+name: Build TommyOS
+on: [workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+      - name: Build installer
+        run: docker run --rm --privileged -v "$PWD:/src" debian:trixie bash /src/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TommyOS-installer
+          path: TommyOS.iso
+          if-no-files-found: error
+          compression-level: 0
