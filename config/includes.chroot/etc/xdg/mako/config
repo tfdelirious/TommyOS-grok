@@ -1,0 +1,21 @@
+anchor=top-right
+layer=overlay
+width=380
+height=180
+margin=8,10
+padding=16,20
+border-size=0
+border-radius=26
+background-color=#2b2d31f2
+text-color=#ffffff
+font=Noto Sans 11
+icons=1
+icon-path=/usr/share/icons/Papirus-Dark
+max-icon-size=40
+icon-location=left
+max-visible=4
+default-timeout=6000
+format=<span size="small" alpha="65%%">%a  •  now</span>\n<b>%s</b>\n<span alpha="85%%">%b</span>
+
+[urgency=critical]
+default-timeout=0

@@ -1,0 +1,14 @@
+// Whoever is signed in at this PC can open and eject drives without a password
+polkit.addRule(function(action, subject) {
+    var allowed = [
+        "org.freedesktop.udisks2.filesystem-mount",
+        "org.freedesktop.udisks2.filesystem-mount-system",
+        "org.freedesktop.udisks2.filesystem-mount-other-seat",
+        "org.freedesktop.udisks2.filesystem-unmount-others",
+        "org.freedesktop.udisks2.eject-media",
+        "org.freedesktop.udisks2.power-off-drive"
+    ];
+    if (subject.local && subject.active && allowed.indexOf(action.id) >= 0) {
+        return polkit.Result.YES;
+    }
+});

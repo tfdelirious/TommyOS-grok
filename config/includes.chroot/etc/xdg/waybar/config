@@ -1,0 +1,94 @@
+[
+  {
+    "name": "top",
+    "position": "top",
+    "height": 30,
+    "modules-left": [
+      "clock"
+    ],
+    "modules-right": [
+      "tray",
+      "bluetooth",
+      "wireplumber",
+      "battery",
+      "custom/power"
+    ],
+    "clock": {
+      "format": "{:%I:%M %p}",
+      "tooltip-format": "{:%A, %B %d %Y}"
+    },
+    "tray": {
+      "spacing": 10,
+      "icon-size": 18
+    },
+    "wireplumber": {
+      "format": "{icon}",
+      "format-muted": " ",
+      "on-click": "pavucontrol",
+      "on-scroll-up": "wpctl set-volume -l 1 @DEFAULT_AUDIO_SINK@ 5%+",
+      "on-scroll-down": "wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-",
+      "format-icons": [
+        "",
+        "",
+        ""
+      ],
+      "tooltip-format": "Volume {volume}%",
+      "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
+    },
+    "battery": {
+      "format": "{icon}",
+      "format-charging": " {icon}",
+      "format-icons": [
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "tooltip-format": "Battery {capacity}%"
+    },
+    "custom/power": {
+      "format": "",
+      "tooltip": false,
+      "on-click": "tommyos-power"
+    },
+    "bluetooth": {
+      "format": "",
+      "format-disabled": "",
+      "format-off": "",
+      "tooltip-format": "Bluetooth",
+      "on-click": "blueman-manager"
+    }
+  },
+  {
+    "name": "bottom",
+    "position": "bottom",
+    "height": 54,
+    "margin-bottom": 8,
+    "modules-center": [
+      "custom/files",
+      "custom/settings",
+      "wlr/taskbar"
+    ],
+    "wlr/taskbar": {
+      "format": "{icon}",
+      "icon-size": 32,
+      "on-click": "minimize-raise",
+      "tooltip-format": "{title}",
+      "icon-theme": [
+        "Papirus-Dark",
+        "hicolor"
+      ]
+    },
+    "custom/files": {
+      "format": " ",
+      "tooltip": false,
+      "on-click": "nemo"
+    },
+    "custom/settings": {
+      "format": " ",
+      "tooltip": false,
+      "on-click": "tommyos-settings"
+    }
+  }
+]

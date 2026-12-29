@@ -1,0 +1,11 @@
+[Unit]
+Description=Prepare Android apps
+ConditionPathExists=!/var/lib/waydroid/waydroid.cfg
+Before=waydroid-container.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/waydroid init
+
+[Install]
+WantedBy=multi-user.target

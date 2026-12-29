@@ -1,0 +1,51 @@
+#!/bin/sh
+set -e
+chmod +x /usr/local/bin/tommyos-*
+chmod 644 /etc/polkit-1/rules.d/50-tommyos-storage.rules /usr/lib/live/config/1200-tommyos-autologin
+systemctl enable tommyos-android-init.service waydroid-container.service
+
+# Name shown by the system
+dpkg-divert --add --rename --divert /usr/lib/os-release.orig /usr/lib/os-release
+sed -e 's/^PRETTY_NAME=.*/PRETTY_NAME="TommyOS 1.0"/' -e 's/^NAME=.*/NAME="TommyOS"/' \
+    -e '/_URL=/d' /usr/lib/os-release.orig > /usr/lib/os-release
+echo 'TommyOS \n \l' > /etc/issue
+: > /etc/motd
+
+# Installer branding
+sed -i 's/^branding:.*/branding: tommyos/' /etc/calamares/settings.conf
+for f in /usr/share/applications/*calamares*.desktop /usr/share/applications/*install-debian*.desktop; do
+  [ -f "$f" ] || continue
+  sed -i -e 's/Debian/TommyOS/g' -e '/^\(Name\|GenericName\|Comment\)\[/d' -e 's/^Icon=.*/Icon=tommyos/' "$f"
+done
+
+# Start with an empty app menu; apps added later (APKs) still appear
+for f in /usr/share/applications/*.desktop; do
+  sed -i '/^NoDisplay=/d; /^\[Desktop Entry\]/a NoDisplay=true' "$f"
+done
+
+glib-compile-schemas /usr/share/glib-2.0/schemas
+
+# What File Browser shows in T: Drive. Nothing is moved: system files stay where
+# they are, are listed in /.hidden, and are reachable through shortcuts in /System.
+R="${TOMMYOS_ROOT:-}"
+mkdir -p "$R/System"
+: > "$R/.hidden"
+for path in "$R"/*; do
+  name=${path##*/}
+  case "$name" in System|Desktop|Documents|Downloads|Music|Pictures|Videos) continue ;; esac
+  echo "$name" >> "$R/.hidden"
+  ln -sfn "/$name" "$R/System/$name"
+done
+echo lost+found >> "$R/.hidden"
+for name in Desktop Documents Downloads Music Pictures Videos; do
+  ln -sfn "/run/tommyos/home/$name" "$R/$name"
+done
+
+# Make the TommyOS cursor the system default
+update-alternatives --install /usr/share/icons/default/index.theme x-cursor-theme /usr/share/icons/TommyOS/index.theme 200
+
+# Call the file manager File Browser in the apps list
+sed -i -e '/^Name\[/d' -e '0,/^Name=.*/s//Name=File Browser/' /usr/share/applications/nemo.desktop
+
+plymouth-set-default-theme tommyos
+update-initramfs -u

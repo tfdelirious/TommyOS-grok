@@ -1,0 +1,12 @@
+# your folders, also shown in T: Drive
+mkdir -p "$HOME/Desktop" "$HOME/Documents" "$HOME/Downloads" "$HOME/Music" "$HOME/Pictures" "$HOME/Videos"
+ln -sfn "$HOME" /run/tommyos/home
+dbus-update-activation-environment --systemd WAYLAND_DISPLAY XDG_CURRENT_DESKTOP=wlroots XDG_SESSION_TYPE=wayland
+tommyos-wallpaper
+tommyos-bar &
+tommyos-desktop &
+mako -c /etc/xdg/mako/config &
+lxpolkit &
+nm-applet --indicator &
+udiskie &
+(sleep 8; waydroid session start) &

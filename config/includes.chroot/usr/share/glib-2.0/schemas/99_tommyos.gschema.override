@@ -1,0 +1,10 @@
+[org.nemo.preferences]
+default-folder-viewer='icon-view'
+show-up-icon-toolbar=false
+show-location-entry=false
+
+[org.gnome.desktop.interface]
+icon-theme='Papirus-Dark'
+gtk-theme='Adwaita'
+color-scheme='prefer-dark'
+cursor-theme='TommyOS'

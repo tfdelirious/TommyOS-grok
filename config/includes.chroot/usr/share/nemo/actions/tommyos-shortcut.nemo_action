@@ -1,0 +1,7 @@
+[Nemo Action]
+Name=Send to Desktop (create shortcut)
+Exec=/usr/local/bin/tommyos-shortcut %F
+Selection=notnone
+Extensions=any;
+Quote=double
+Icon-Name=user-desktop

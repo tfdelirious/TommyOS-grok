@@ -1,0 +1,62 @@
+#!/usr/bin/python3
+# Loops a GIF or video, silently, behind everything else
+import sys, gi
+gi.require_version('Gtk', '3.0')
+gi.require_version('Gst', '1.0')
+gi.require_version('GtkLayerShell', '0.1')
+from gi.repository import Gtk, Gdk, Gst, GLib, GdkPixbuf, GtkLayerShell
+
+win = Gtk.Window()
+GtkLayerShell.init_for_window(win)
+GtkLayerShell.set_layer(win, GtkLayerShell.Layer.BACKGROUND)
+GtkLayerShell.set_exclusive_zone(win, -1)
+for edge in (GtkLayerShell.Edge.LEFT, GtkLayerShell.Edge.RIGHT, GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.BOTTOM):
+    GtkLayerShell.set_anchor(win, edge, True)
+path = sys.argv[1]
+
+if path.lower().endswith('.gif'):
+    animation = GdkPixbuf.PixbufAnimation.new_from_file(path)
+    frames = animation.get_iter(None)
+    screen = Gdk.Display.get_default().get_monitor(0).get_geometry()
+    image = Gtk.Image()
+    box = Gtk.Layout()  # lets the picture overflow so it can fill the screen
+    box.put(image, 0, 0)
+
+    def draw():
+        frames.advance(None)
+        pic = frames.get_pixbuf()
+        scale = max(screen.width / pic.get_width(), screen.height / pic.get_height())
+        w, h = round(pic.get_width() * scale), round(pic.get_height() * scale)
+        image.set_from_pixbuf(pic.scale_simple(w, h, GdkPixbuf.InterpType.BILINEAR))
+        box.move(image, (screen.width - w) // 2, (screen.height - h) // 2)
+        delay = frames.get_delay_time()
+        if delay >= 0:
+            GLib.timeout_add(max(delay, 40), draw)
+        return False
+
+    draw()
+    win.add(box)
+    win.show_all()
+else:
+    Gst.init(None)
+    player = Gst.ElementFactory.make('playbin')
+    sink = Gst.ElementFactory.make('gtksink')
+    player.set_property('video-sink', sink)
+    player.set_property('uri', GLib.filename_to_uri(path))
+    player.set_property('flags', 1)  # video only, no sound
+
+    def message(_bus, msg):
+        if msg.type == Gst.MessageType.EOS:  # start again
+            player.set_state(Gst.State.READY)
+            player.set_state(Gst.State.PLAYING)
+        elif msg.type == Gst.MessageType.ERROR:
+            print(msg.parse_error(), file=sys.stderr)
+            Gtk.main_quit()
+
+    bus = player.get_bus()
+    bus.add_signal_watch()
+    bus.connect('message', message)
+    win.add(sink.get_property('widget'))
+    win.show_all()
+    player.set_state(Gst.State.PLAYING)
+Gtk.main()

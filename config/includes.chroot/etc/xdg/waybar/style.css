@@ -1,0 +1,13 @@
+* { font-family: "Noto Sans", "FontAwesome", sans-serif; font-size: 14px; color: #ffffff; border: none; border-radius: 0; min-height: 0; }
+window#waybar.top { background: transparent; }
+window#waybar.bottom { background: transparent; }
+window#waybar.bottom .modules-center { background: #1e1e22; border-radius: 16px; padding: 4px 10px; }
+#tray, #network, #wireplumber, #battery, #custom-power, #clock, #custom-n, #custom-v { padding: 0 10px; }
+#taskbar button { padding: 0 8px; }
+#taskbar button.active { border-bottom: 2px solid #ffffff; }
+#custom-files { background-image: url("/usr/share/tommyos/files.png"); background-size: 34px 34px; background-position: center; background-repeat: no-repeat; min-width: 48px; min-height: 44px; }
+#custom-settings { background-image: url("/usr/share/tommyos/settings.png"); background-size: 34px 34px; background-position: center; background-repeat: no-repeat; min-width: 48px; min-height: 44px; }
+#clock, #network, #wireplumber, #battery, #custom-power { text-shadow: 0 1px 3px #000000; }
+#bluetooth, #wireplumber, #battery, #custom-power { font-size: 17px; padding: 0 10px; text-shadow: 0 1px 3px #000000; }
+#custom-files, #custom-settings { background-position: 7px center; padding: 0; }
+#custom-files.open, #custom-settings.open { padding: 0 8px 0 46px; min-width: 0; border-bottom: 2px solid #ffffff; }

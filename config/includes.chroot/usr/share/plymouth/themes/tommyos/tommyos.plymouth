@@ -1,0 +1,7 @@
+[Plymouth Theme]
+Name=TommyOS
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/tommyos
+ScriptFile=/usr/share/plymouth/themes/tommyos/tommyos.script

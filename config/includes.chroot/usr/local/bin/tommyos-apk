@@ -1,0 +1,12 @@
+#!/bin/sh
+f=$1
+[ -n "$f" ] || f=$(zenity --file-selection --title="Choose an APK" --file-filter="Android apps | *.apk") || exit 0
+if ! waydroid status | grep -q "Session:.*RUNNING"; then
+  waydroid session start >/dev/null 2>&1 &
+  sleep 30
+fi
+if waydroid app install "$f"; then
+  zenity --info --title=TommyOS --text="Installing. It will appear in the start menu shortly."
+else
+  zenity --error --title=TommyOS --text="Could not install that file."
+fi

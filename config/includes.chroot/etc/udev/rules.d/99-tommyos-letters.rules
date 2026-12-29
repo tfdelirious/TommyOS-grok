@@ -1,0 +1,8 @@
+# Drive letters for storage, USB sticks, SD cards and discs
+SUBSYSTEM!="block", GOTO="tommyos_end"
+ACTION=="remove", RUN+="/usr/local/bin/tommyos-letter release %k", GOTO="tommyos_end"
+ENV{ID_FS_USAGE}!="filesystem", GOTO="tommyos_end"
+# leave the hidden startup partition alone
+ENV{ID_PART_ENTRY_TYPE}=="c12a7328-f81f-11d2-ba4b-00a0c93ec93b", GOTO="tommyos_end"
+IMPORT{program}="/usr/local/bin/tommyos-letter assign %k"
+LABEL="tommyos_end"

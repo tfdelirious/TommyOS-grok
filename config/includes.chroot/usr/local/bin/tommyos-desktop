@@ -1,0 +1,92 @@
+#!/usr/bin/python3
+import os, subprocess, gi
+gi.require_version('Gtk', '3.0')
+gi.require_version('GtkLayerShell', '0.1')
+from gi.repository import Gtk, Gdk, Gio, GLib, GtkLayerShell, Pango
+
+FOLDER = os.path.expanduser('~/Desktop')
+os.makedirs(FOLDER, exist_ok=True)
+
+def open_path(path):
+    if path.endswith('.desktop'):
+        app = Gio.DesktopAppInfo.new_from_filename(os.path.realpath(path))
+        if app:
+            app.launch([], None)
+            return
+    try:
+        Gio.AppInfo.launch_default_for_uri(GLib.filename_to_uri(path), None)
+    except GLib.Error as e:
+        d = Gtk.MessageDialog(buttons=Gtk.ButtonsType.OK, text=e.message)
+        d.run(); d.destroy()
+
+def popup(entries, event):
+    menu = Gtk.Menu()
+    for label, action in entries:
+        item = Gtk.MenuItem(label=label)
+        item.connect('activate', lambda _w, a=action: a())
+        menu.append(item)
+    menu.show_all()
+    menu.popup_at_pointer(event)
+
+def on_icon(widget, event, path):
+    if event.button == 1 and event.type == Gdk.EventType._2BUTTON_PRESS:
+        open_path(path)
+    elif event.button == 3:
+        entries = [('Open', lambda: open_path(path))]
+        if os.path.islink(path):  # only ever removes the shortcut, never the file
+            entries.append(('Remove shortcut', lambda: os.remove(path)))
+        popup(entries, event)
+    return True
+
+def on_desktop(widget, event):
+    if event.button == 3:
+        popup([('Display settings', lambda: subprocess.Popen(['wdisplays'])),
+               ('Personalization', lambda: subprocess.Popen(['tommyos-settings', '--personalize']))], event)
+    return True
+
+def refresh(*_):
+    for child in grid.get_children():
+        child.destroy()
+    names = sorted((n for n in os.listdir(FOLDER) if not n.startswith('.')), key=str.lower)
+    rows = max(1, (Gdk.Display.get_default().get_monitor(0).get_geometry().height - 140) // 100)
+    for i, name in enumerate(names):
+        path = os.path.join(FOLDER, name)
+        try:
+            icon = Gio.File.new_for_path(path).query_info('standard::icon', Gio.FileQueryInfoFlags.NONE, None).get_icon()
+        except GLib.Error:
+            icon = Gio.ThemedIcon.new('text-x-generic')  # shortcut to something deleted
+        image = Gtk.Image.new_from_gicon(icon, Gtk.IconSize.DIALOG)
+        image.set_pixel_size(48)
+        label = Gtk.Label(label=name, max_width_chars=12, lines=2, wrap=True,
+                          wrap_mode=Pango.WrapMode.WORD_CHAR, ellipsize=Pango.EllipsizeMode.END,
+                          justify=Gtk.Justification.CENTER)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        box.add(image); box.add(label)
+        target = Gtk.EventBox(visible_window=False)
+        target.set_size_request(96, 92)
+        target.add(box)
+        target.connect('button-press-event', on_icon, path)
+        grid.attach(target, i // rows, i % rows, 1, 1)
+    grid.show_all()
+
+css = Gtk.CssProvider()
+css.load_from_data(b'window.desktop { background: transparent; } window.desktop label { color: white; text-shadow: 0 1px 3px black; }')
+Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(), css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+
+win = Gtk.Window()
+win.get_style_context().add_class('desktop')
+win.set_app_paintable(True)
+win.set_visual(Gdk.Screen.get_default().get_rgba_visual())
+GtkLayerShell.init_for_window(win)
+GtkLayerShell.set_layer(win, GtkLayerShell.Layer.BOTTOM)
+for edge in (GtkLayerShell.Edge.LEFT, GtkLayerShell.Edge.RIGHT, GtkLayerShell.Edge.TOP, GtkLayerShell.Edge.BOTTOM):
+    GtkLayerShell.set_anchor(win, edge, True)
+grid = Gtk.Grid(column_spacing=8, row_spacing=8, halign=Gtk.Align.START, valign=Gtk.Align.START, margin=16)
+win.add(grid)
+win.add_events(Gdk.EventMask.BUTTON_PRESS_MASK)
+win.connect('button-press-event', on_desktop)
+monitor = Gio.File.new_for_path(FOLDER).monitor_directory(Gio.FileMonitorFlags.NONE, None)
+monitor.connect('changed', refresh)
+refresh()
+win.show_all()
+Gtk.main()

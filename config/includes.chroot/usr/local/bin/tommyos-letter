@@ -1,0 +1,45 @@
+#!/usr/bin/python3
+# Called by udev for each storage volume: prints the name File Browser should show
+import fcntl, json, os, sys
+
+STATE = os.environ.get('TOMMYOS_LETTERS', '/run/tommyos-letters.json')
+
+def assign(device, env):
+    if env.get('ID_CDROM') == '1':
+        kind, order = 'DVD', 'DFGHIJKLMNOPQRSUVWXYZ'
+    elif env.get('ID_BUS') == 'usb' or env.get('ID_DRIVE_FLASH_SD') == '1' or device.startswith('mmcblk'):
+        kind, order = ('USB' if env.get('ID_BUS') == 'usb' else 'SD Card'), 'EFGHIJKLMNOPQRS'
+    else:
+        kind, order = 'Local Disk', 'UVWXYZFGHIJKLMNOPQRS'
+    with open(STATE + '.lock', 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            used = json.load(open(STATE))
+        except (OSError, ValueError):
+            used = {}
+        if device not in used:
+            free = [c for c in order if c not in used.values()]
+            if not free:
+                return None
+            used[device] = free[0]
+        json.dump(used, open(STATE, 'w'))
+        os.chmod(STATE, 0o644)
+    return '%s (%s:)' % (kind, used[device])
+
+def release(device):
+    with open(STATE + '.lock', 'w') as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        try:
+            used = json.load(open(STATE))
+        except (OSError, ValueError):
+            return
+        used.pop(device, None)
+        json.dump(used, open(STATE, 'w'))
+
+if __name__ == '__main__':
+    if sys.argv[1] == 'release':
+        release(sys.argv[2])
+    else:
+        name = assign(sys.argv[2], os.environ)
+        if name:
+            print('UDISKS_NAME=' + name)

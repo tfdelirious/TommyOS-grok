@@ -1,0 +1,3 @@
+Package: waydroid
+Pin: release n=trixie-backports
+Pin-Priority: 900

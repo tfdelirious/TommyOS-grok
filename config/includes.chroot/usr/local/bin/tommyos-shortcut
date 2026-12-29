@@ -1,0 +1,10 @@
+#!/bin/sh
+# Create shortcuts on the desktop for the selected files or folders
+mkdir -p "$HOME/Desktop"
+for f in "$@"; do
+  name=$(basename "$f")
+  dest="$HOME/Desktop/$name"
+  n=2
+  while [ -e "$dest" ] || [ -L "$dest" ]; do dest="$HOME/Desktop/$name ($n)"; n=$((n+1)); done
+  ln -s "$f" "$dest"
+done

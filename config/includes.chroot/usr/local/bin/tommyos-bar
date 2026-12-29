@@ -1,0 +1,56 @@
+#!/usr/bin/python3
+# Builds the bars (including pinned programs) and starts them
+import json, os, subprocess, gi
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, Gio
+
+HOME = os.path.expanduser('~/.config/tommyos')
+os.makedirs(HOME, exist_ok=True)
+try:
+    pins = [p for p in open(HOME + '/pins').read().split('\n') if p]
+except OSError:
+    pins = []
+base = os.environ.get('TOMMYOS_BASE', '/etc/xdg/waybar')
+cfg = json.load(open(base + '/config'))
+css = open(base + '/style.css').read()
+bar = cfg[1]
+mods, ignore = ['custom/files', 'custom/settings'], ['nemo', 'preferences-system', 'tommyos-apps', 'tommyos-power']
+for name, ident in (('files', 'nemo'), ('settings', 'preferences-system')):
+    bar['custom/' + name] = {'exec': 'tommyos-dock watch ' + ident, 'return-type': 'json', 'format': '{}',
+                             'tooltip': False, 'on-click': 'tommyos-dock click ' + ident}
+extra = []
+for n in range(1, 8):
+    key = 'files%d' % n
+    bar['custom/' + key] = {'exec': 'tommyos-dock watch nemo %d' % n, 'return-type': 'json', 'format': '{}',
+                            'tooltip': False, 'on-click': 'tommyos-dock click nemo %d' % n}
+    extra.append('custom/' + key)
+    css += ('#custom-%s { background-image: url("/usr/share/tommyos/files.png"); background-size: 34px 34px; '
+            'background-position: 7px center; background-repeat: no-repeat; min-height: 44px; padding: 0 8px 0 46px; '
+            'border-bottom: 2px solid #ffffff; }\n' % key)
+mods[1:1] = extra  # right after the first File Browser tab
+theme = Gtk.IconTheme.get_default()
+for n, ident in enumerate(pins):
+    app = Gio.DesktopAppInfo.new(ident + '.desktop')
+    if not app:
+        continue
+    icon = app.get_icon()
+    info = icon and theme.lookup_by_gicon(icon, 48, Gtk.IconLookupFlags.FORCE_SIZE)
+    if not info:
+        info = theme.lookup_icon('application-x-executable', 48, 0)
+    key = 'pin%d' % n
+    bar['custom/' + key] = {'exec': 'tommyos-dock watch ' + ident, 'return-type': 'json', 'format': '{}',
+                            'tooltip': False, 'on-click': 'tommyos-dock click ' + ident,
+                            'on-click-right': 'tommyos-dock unpin ' + ident}
+    mods.append('custom/' + key)
+    ignore.append(ident)
+    if info:
+        css += '#custom-%s { background-image: url("%s"); }\n' % (key, info.get_filename())
+    css += ('#custom-%s { background-size: 34px 34px; background-position: 7px center; background-repeat: no-repeat; '
+            'min-width: 48px; min-height: 44px; padding: 0; }\n#custom-%s.open { padding: 0 8px 0 46px; min-width: 0; '
+            'border-bottom: 2px solid #ffffff; }\n' % (key, key))
+bar['modules-center'] = mods + ['wlr/taskbar']
+bar['wlr/taskbar']['ignore-list'] = ignore
+json.dump(cfg, open(HOME + '/bar.json', 'w'))
+open(HOME + '/bar.css', 'w').write(css)
+subprocess.call(['pkill', '-x', 'waybar'])
+os.execvp('waybar', ['waybar', '-c', HOME + '/bar.json', '-s', HOME + '/bar.css'])

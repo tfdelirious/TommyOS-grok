@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Install Android app
+Exec=/usr/local/bin/tommyos-apk %f
+MimeType=application/vnd.android.package-archive;
+Icon=tommyos

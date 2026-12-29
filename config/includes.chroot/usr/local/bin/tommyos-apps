@@ -1,0 +1,67 @@
+#!/usr/bin/python3
+import os, subprocess, gi
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, Gdk, Gio, GLib
+
+PINS = os.path.expanduser('~/.config/tommyos/pins')
+
+def ident(app):
+    return app.get_id()[:-len('.desktop')]
+
+def pin(app):
+    os.makedirs(os.path.dirname(PINS), exist_ok=True)
+    pins = open(PINS).read().split('\n') if os.path.exists(PINS) else []
+    if ident(app) not in pins:
+        open(PINS, 'w').write('\n'.join([p for p in pins if p] + [ident(app)]))
+        subprocess.Popen(['tommyos-bar'], start_new_session=True)
+
+def to_desktop(app):
+    subprocess.call(['tommyos-shortcut', app.get_filename()])
+
+def launch(app):
+    cursor = Gdk.Cursor.new_from_name(win.get_display(), 'wait')  # hourglass while starting
+    win.get_window().set_cursor(cursor)
+    app.launch([], None)
+    GLib.timeout_add(2500, Gtk.main_quit)
+
+def pressed(button, event, app):
+    if event.button != 3:
+        return False
+    menu = Gtk.Menu()
+    for text, action in (('Open', launch), ('Add to taskbar', pin), ('Add to desktop', to_desktop)):
+        item = Gtk.MenuItem(label=text)
+        item.connect('activate', lambda _w, f=action: f(app))
+        menu.append(item)
+    menu.show_all()
+    menu.popup_at_pointer(event)
+    return True
+
+GLib.set_prgname('tommyos-apps')
+win = Gtk.Window(title='Installed apps')
+win.set_default_size(640, 420)
+flow = Gtk.FlowBox(max_children_per_line=5, min_children_per_line=3, selection_mode=Gtk.SelectionMode.NONE,
+                   valign=Gtk.Align.START, margin=16)
+BUILT_IN = ('nemo', 'preferences-system', 'nm-connection-editor', 'pavucontrol',
+            'org.pulseaudio.pavucontrol', 'network.cycles.wdisplays', 'wdisplays', 'blueman-manager')
+apps = sorted((a for a in Gio.AppInfo.get_all() if a.should_show() or ident(a) in BUILT_IN), key=lambda a: a.get_display_name().lower())
+for app in apps:
+    box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+    image = Gtk.Image.new_from_gicon(app.get_icon() or Gio.ThemedIcon.new('application-x-executable'), Gtk.IconSize.DIALOG)
+    image.set_pixel_size(48)
+    box.add(image)
+    box.add(Gtk.Label(label=app.get_display_name(), max_width_chars=14, ellipsize=3))
+    button = Gtk.Button(relief=Gtk.ReliefStyle.NONE)
+    button.add(box)
+    button.connect('clicked', lambda _b, a=app: launch(a))
+    button.connect('button-press-event', pressed, app)
+    flow.add(button)
+if apps:
+    scroll = Gtk.ScrolledWindow()
+    scroll.add(flow)
+    win.add(scroll)
+else:
+    win.add(Gtk.Label(label='No apps yet.\nDouble-click an APK file in File Explorer to add one.', justify=Gtk.Justification.CENTER))
+win.connect('destroy', Gtk.main_quit)
+win.connect('key-press-event', lambda _w, e: e.keyval == Gdk.KEY_Escape and Gtk.main_quit())
+win.show_all()
+Gtk.main()

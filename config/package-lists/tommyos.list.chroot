@@ -1,0 +1,20 @@
+live-boot live-config live-config-systemd
+labwc waybar fuzzel swaybg mako-notifier xwayland xserver-xorg
+sddm sddm-theme-debian-elarun qt6-wayland
+lxpolkit zenity udiskie
+network-manager network-manager-gnome
+pipewire pipewire-pulse wireplumber
+fonts-noto-core adwaita-icon-theme
+calamares calamares-settings-debian
+plymouth nftables waydroid
+firmware-linux firmware-iwlwifi firmware-realtek firmware-atheros firmware-mediatek
+firmware-brcm80211 firmware-amd-graphics firmware-misc-nonfree firmware-sof-signed
+intel-microcode amd64-microcode
+nemo python3-gi gir1.2-gtk-3.0 pavucontrol wdisplays blueman papirus-icon-theme gsettings-desktop-schemas librsvg2-common
+# drives in File Explorer, desktop icons, top bar icons
+gvfs gvfs-backends udisks2 ntfs-3g exfatprogs
+gir1.2-gtklayershell-0.1 fonts-font-awesome
+# taskbar labels, video backgrounds, cursor
+wlrctl libgtk-3-bin dmz-cursor-theme
+gir1.2-gstreamer-1.0 gstreamer1.0-gtk3 gstreamer1.0-libav gstreamer1.0-plugins-base gstreamer1.0-plugins-good
+nemo-python

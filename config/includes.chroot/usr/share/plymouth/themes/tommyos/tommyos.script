@@ -1,0 +1,34 @@
+Window.SetBackgroundTopColor(0, 0, 0);
+Window.SetBackgroundBottomColor(0, 0, 0);
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.sprite.SetX(Window.GetWidth() / 2 - logo.image.GetWidth() / 2);
+logo.sprite.SetY(Window.GetHeight() / 2 - logo.image.GetHeight() / 2);
+
+# Black and white progress bar
+track.image = Image("track.png");
+fill.image = Image("fill.png");
+bar.x = Window.GetWidth() / 2 - track.image.GetWidth() / 2;
+bar.y = Window.GetHeight() / 2 + logo.image.GetHeight() / 2 + 40;
+track.sprite = Sprite(track.image);
+track.sprite.SetPosition(bar.x, bar.y, 1);
+fill.sprite = Sprite();
+fill.sprite.SetPosition(bar.x, bar.y, 2);
+
+fun progress_callback(time, progress) {
+    width = Math.Int(fill.image.GetWidth() * Math.Clamp(progress, 0, 1));
+    if (width > 0)
+        fill.sprite.SetImage(fill.image.Scale(width, fill.image.GetHeight()));
+}
+Plymouth.SetBootProgressFunction(progress_callback);
+
+# Password prompt, needed if the drive is encrypted
+prompt.sprite = Sprite();
+fun password_callback(text, bullets) {
+    dots = "Password: ";
+    for (i = 0; i < bullets; i++) dots += "*";
+    prompt.image = Image.Text(dots, 1, 1, 1);
+    prompt.sprite.SetImage(prompt.image);
+    prompt.sprite.SetPosition(bar.x, bar.y + 30, 2);
+}
+Plymouth.SetDisplayPasswordFunction(password_callback);

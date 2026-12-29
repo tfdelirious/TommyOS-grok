@@ -1,0 +1,3 @@
+#!/bin/sh
+# Only runs from the USB stick or ISO, not on an installed PC
+printf '[Autologin]\nUser=tommy\nSession=labwc.desktop\n' > /etc/sddm.conf

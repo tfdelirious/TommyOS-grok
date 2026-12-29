@@ -1,0 +1,22 @@
+---
+componentName: tommyos
+welcomeStyleCalamares: true
+strings:
+    productName: TommyOS
+    shortProductName: TommyOS
+    version: "1.0"
+    shortVersion: "1.0"
+    versionedName: TommyOS 1.0
+    shortVersionedName: TommyOS 1.0
+    bootloaderEntryName: TommyOS
+images:
+    productLogo: "logo.png"
+    productIcon: "logo.png"
+    productWelcome: "logo.png"
+slideshow: "show.qml"
+slideshowAPI: 2
+style:
+    SidebarBackground: "#08080a"
+    SidebarText: "#ffffff"
+    SidebarTextCurrent: "#000000"
+    SidebarBackgroundCurrent: "#ffffff"

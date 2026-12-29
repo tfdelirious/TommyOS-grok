@@ -1,0 +1,50 @@
+#!/usr/bin/python3
+# watch: label for one taskbar slot; click: open, focus or minimize; unpin
+import json, os, subprocess, sys, time
+
+action, ident = sys.argv[1], sys.argv[2]
+number = int(sys.argv[3]) if len(sys.argv) > 3 else 0  # which window of this program
+
+def title():
+    out = subprocess.run(['wlrctl', 'toplevel', 'list'], capture_output=True, text=True).stdout
+    names = [name for app, _, name in (line.partition(': ') for line in out.splitlines()) if app == ident]
+    return names[number] if number < len(names) else None
+
+def label(name):
+    if ident == 'nemo':
+        return 'File Browser' if name in ('Home', '') else name
+    if ident == 'preferences-system':
+        return 'Settings'
+    return name
+
+if action == 'watch':
+    last = False
+    while True:
+        name = title()
+        if name != last:
+            last = name
+            if name is None:
+                out = {'text': ' ' if number == 0 else '', 'class': 'closed'}  # empty text hides an extra tab
+            else:
+                text = label(name)
+                text = text[:24] + '…' if len(text) > 25 else text
+                out = {'text': text.replace('&', '&amp;').replace('<', '&lt;'), 'class': 'open'}
+            print(json.dumps(out), flush=True)
+        time.sleep(0.5)
+elif action == 'click':
+    match = 'app_id:' + ident
+    if title() is None:
+        if ident == 'nemo':
+            os.execvp('nemo', ['nemo'])
+        if ident == 'preferences-system':
+            os.execvp('tommyos-settings', ['tommyos-settings'])
+        os.execvp('gtk-launch', ['gtk-launch', ident])
+    matches = [match, 'title:' + title()]
+    active = subprocess.call(['wlrctl', 'toplevel', 'find', *matches, 'state:active']) == 0
+    os.execvp('wlrctl', ['wlrctl', 'toplevel', 'minimize' if active else 'focus', *matches])
+elif action == 'unpin':
+    if subprocess.call(['zenity', '--question', '--title=TommyOS', '--text=Remove from taskbar?']) == 0:
+        path = os.path.expanduser('~/.config/tommyos/pins')
+        keep = [p for p in open(path).read().split('\n') if p and p != ident]
+        open(path, 'w').write('\n'.join(keep))
+        subprocess.Popen(['tommyos-bar'], start_new_session=True)

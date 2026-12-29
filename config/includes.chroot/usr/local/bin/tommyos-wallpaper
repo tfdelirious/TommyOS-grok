@@ -1,0 +1,13 @@
+#!/bin/sh
+# Show (and remember) the desktop background
+mkdir -p "$HOME/.config"
+save="$HOME/.config/tommyos-wallpaper"
+[ -n "$1" ] && printf '%s' "$1" > "$save"
+f=$(cat "$save" 2>/dev/null)
+[ -f "$f" ] || f=/usr/share/tommyos/wallpaper.png
+pkill -x swaybg
+pkill -f '[t]ommyos-video'
+case "$(printf '%s' "$f" | tr '[:upper:]' '[:lower:]')" in
+  *.gif|*.mp4|*.mkv|*.webm|*.mov|*.avi|*.m4v) tommyos-video "$f" >/dev/null 2>&1 & ;;
+  *) swaybg -m fill -i "$f" >/dev/null 2>&1 & ;;
+esac

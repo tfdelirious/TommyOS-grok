@@ -1,0 +1,18 @@
+#!/usr/bin/python3
+import subprocess, gi
+gi.require_version('Gtk', '3.0')
+from gi.repository import Gtk, GLib
+
+GLib.set_prgname('tommyos-power')
+win = Gtk.Window(title='Power', resizable=False)
+box = Gtk.Box(spacing=10, margin=24, homogeneous=True)
+for text, cmd in (('Shut down', ['systemctl', 'poweroff']), ('Restart', ['systemctl', 'reboot']),
+                  ('Log out', ['labwc', '--exit'])):
+    button = Gtk.Button(label=text)
+    button.set_size_request(110, 60)
+    button.connect('clicked', lambda _b, c=cmd: (subprocess.Popen(c), Gtk.main_quit()))
+    box.add(button)
+win.add(box)
+win.connect('destroy', Gtk.main_quit)
+win.show_all()
+Gtk.main()
